@@ -75,6 +75,33 @@ export interface Comprobacion {
   motivo: string;
 }
 
+/** Cuántos días raros se perdonan (se descartan) antes de dar el mes por mal leído. */
+export const MAX_DIAS_DESCARTADOS = 3;
+
+/**
+ * Quita lo que no puede ser un día de menú: fin de semana (p. ej. «Día de la Constitución» que cae en
+ * domingo), días de otro mes (las celdas grises de la cuadrícula) y repetidos. Un par de días raros no
+ * debe tirar el mes entero (diciembre de 2026 se rechazó por eso); si son muchos, se deja tal cual y
+ * `comprobarMenuLeido` lo rechaza.
+ */
+export function depurarMenuLeido(m: MenuColeLeido): { menu: MenuColeLeido; descartados: string[] } {
+  const mes = `${m.anio}-${String(m.mes).padStart(2, "0")}`;
+  const vistos = new Set<string>();
+  const buenos: MenuColeLeido["dias"] = [];
+  const descartados: string[] = [];
+  for (const d of m.dias) {
+    if (!d.fecha.startsWith(mes) || diaSemanaIso(d.fecha) > 5 || vistos.has(d.fecha)) {
+      descartados.push(d.fecha);
+      continue;
+    }
+    vistos.add(d.fecha);
+    buenos.push(d);
+  }
+  if (descartados.length === 0 || descartados.length > MAX_DIAS_DESCARTADOS)
+    return { menu: m, descartados: [] };
+  return { menu: { ...m, dias: buenos }, descartados };
+}
+
 /**
  * ¿Tiene sentido lo que ha leído la IA? Mes cercano a hoy, días de entre semana del propio mes, una
  * cantidad normal de días, casi todos con primero y segundo plato. Si no, no se carga nada.

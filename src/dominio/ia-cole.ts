@@ -23,7 +23,8 @@ Devuelve SOLO la transcripción fiel del texto, sin comentarios, en este formato
 - Primera línea: el título tal cual, con el mes y el año (por ejemplo «MENÚ Noviembre 2026»).
 - Después, día a día en orden: una línea con el número del día del mes y, debajo, un plato por línea (primer plato, segundo plato, guarnición o ensalada, pan, postre) tal y como aparecen. Si un plato ocupa varias líneas en el documento, únelas en una sola.
 - Si el documento trae una línea de datos nutricionales del día (empieza por «Kcal»), cópiala tal cual debajo de los platos.
-- Los días sin menú (festivos, fines de semana) no se transcriben.
+- Los días sin menú no se transcriben: festivos, vacaciones, fines de semana, las celdas del mes anterior o siguiente que rellenan la cuadrícula y las celdas sin platos (con «Kcal: 0», «0», «-» o «#¡VALOR!»).
+- Un rótulo junto al número de un día («DÍA DE LA CONSTITUCIÓN», «MENÚ DE NAVIDAD») no es otro día: no lo conviertas en un número. Solo hay menú de lunes a viernes.
 Reglas:
 - No inventes, no corrijas ni traduzcas platos y no completes días que no se lean con claridad: sáltalos.
 - Transcribe solo las hojas o la zona que contienen el menú del mes. Si hay otras hojas (infografías, consejos, recomendador de cenas), ignóralas por completo.

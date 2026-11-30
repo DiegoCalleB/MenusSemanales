@@ -1903,3 +1903,9 @@ El calendario principal de «¡Hecho!» se llenaba. Ahora lleva solo lo importan
 **Límites.** Solo voz: el calendario suscrito, las notificaciones y el correo siguen llevando la cita (van a vuestros móviles, no a un altavoz). Solo citas: las fechas señaladas, los cumpleaños y los papeles no tienen la marca. Conchi, al apuntar una cita que se dice de sorpresa, la deja marcada solo si el título dice «sorpresa».
 
 **D-217 · corrección (hogares con datos en tablas).** La primera versión solo marcaba la sorpresa cuando el resumen del servidor salía del documento del hogar. Un hogar con sus datos en tablas sacaba las citas de `apunte`, que no lleva la marca, y Conchi contó el teatro. Ahora, en ese caso, la marca se lee del documento (donde la guarda la app) casando por día y título (migración `20261130010000`, con test del caso de tablas).
+
+## D-218 · El menú del cole tolera un par de días raros
+
+- **Qué pasó:** el menú de diciembre de 2026 se rechazó solo con «no-valido: fin-de-semana». La cuadrícula del PDF trae celdas de otros meses, un «Día de la Constitución» (cae en domingo) y celdas con «#¡VALOR!», y la IA se colaba algún día que no era de entre semana. Una sola fecha rara tiraba el mes entero. Se cargó a mano.
+- **Qué cambia:** (1) `depurarMenuLeido` quita del menú leído los días de fin de semana, de otro mes o repetidos, si son 3 o menos; con más, no toca nada y el mes se rechaza como antes. Lo restante pasa las mismas comprobaciones (10 a 23 días, 90 % con primero y segundo). (2) La transcripción pide ignorar las celdas del mes anterior o siguiente, las celdas sin platos y los rótulos junto al número del día.
+- **Límite:** no se pudo repetir la lectura con la IA real fuera de producción (sin clave), así que la causa exacta del fallo es la más probable, no confirmada. Sin tocar nada más, si enero falla otra vez, el resultado queda en `privado.menu_cole_fuente`.

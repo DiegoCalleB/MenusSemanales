@@ -3,6 +3,7 @@ import { type MenuColeLeido, leerMenuCole } from "@/dominio/menu-cole";
 import {
   type EntradaBlog,
   comprobarMenuLeido,
+  depurarMenuLeido,
   diasParaGuardar,
   entradasDeMenu,
   nombreDelMes,
@@ -78,7 +79,7 @@ export async function sincronizarMenuCole(d: Dependencias): Promise<Resultado> {
         resultado = "sin-pdf";
       } else {
         const texto = await d.transcribir(pdf);
-        leido = leerMenuCole(texto);
+        leido = depurarMenuLeido(leerMenuCole(texto)).menu;
         const v = comprobarMenuLeido(leido, d.hoy);
         resultado = v.ok ? "ok" : `no-valido: ${v.motivo}`;
       }

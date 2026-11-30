@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { type MenuColeLeido } from "./menu-cole";
-import { comprobarMenuLeido, entradasDeMenu, entradasDelBlog } from "./menu-cole-blog";
+import {
+  comprobarMenuLeido,
+  depurarMenuLeido,
+  entradasDeMenu,
+  entradasDelBlog,
+} from "./menu-cole-blog";
 
 const entrada = (titulo: string, fecha: string, html: string, url = "menu") => ({
   title: { $t: titulo },
@@ -80,6 +85,21 @@ describe("blog del cole (D-173)", () => {
       ok: true,
       motivo: "ok",
     });
+  });
+  it("depura un par de días raros en vez de rechazar el mes (diciembre de 2026)", () => {
+    const m = menu("2026-12", 14);
+    m.dias.push(dia("2026-12-06"), dia("2026-12-06"), dia("2027-01-01"));
+    const { menu: limpio, descartados } = depurarMenuLeido(m);
+    expect(descartados).toEqual(["2026-12-06", "2026-12-06", "2027-01-01"]);
+    expect(limpio.dias).toHaveLength(14);
+    expect(comprobarMenuLeido(limpio, "2026-11-28").ok).toBe(true);
+  });
+  it("no depura si son muchos días raros: el mes sigue rechazado", () => {
+    const m = menu("2026-12", 12);
+    m.dias.push(dia("2026-12-05"), dia("2026-12-06"), dia("2026-12-12"), dia("2026-12-13"));
+    const { menu: igual, descartados } = depurarMenuLeido(m);
+    expect(descartados).toEqual([]);
+    expect(comprobarMenuLeido(igual, "2026-11-28").motivo).toBe("fin-de-semana");
   });
   it("rechaza lo raro: pocos días, mes lejano, fin de semana, otro mes, platos incompletos", () => {
     expect(comprobarMenuLeido(menu("2026-12", 5), "2026-11-28").ok).toBe(false);
