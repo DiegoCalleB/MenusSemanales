@@ -69,6 +69,17 @@ export function rebasar(
 
 const MAX_REINTENTOS = 5;
 
+/**
+ * Pausa entre reintentos tras un conflicto de versión: empieza en 250 ms y se duplica hasta
+ * 2 s. Sin esta pausa, un dispositivo con la versión desfasada reintentaba en bucle cerrado y
+ * machacaba la base de datos (cientos de llamadas por segundo contra `guardar_estado_hogar`,
+ * con la CPU del proyecto por las nubes en diciembre de 2026).
+ */
+export const pausaTrasConflicto = (intento: number): number => Math.min(250 * 2 ** intento, 2000);
+
+const esperarReal = (ms: number): Promise<void> =>
+  new Promise((resolve) => setTimeout(resolve, ms));
+
 export class Sincronizador {
   version = 0;
   /** El estado con el que quedó este móvil tras el primer contacto (lo adoptado de la nube o lo subido). */
@@ -76,11 +87,15 @@ export class Sincronizador {
   private pendientes: Accion[] = [];
   private ocupado = false;
   private otraVez = false;
+  private readonly esperar: (ms: number) => Promise<void>;
 
   constructor(
     private readonly nube: Nube,
     private readonly entorno: EntornoLocal,
-  ) {}
+    opciones: { esperar?: (ms: number) => Promise<void> } = {},
+  ) {
+    this.esperar = opciones.esperar ?? esperarReal;
+  }
 
   get hayPendientes(): boolean {
     return this.pendientes.length > 0;
@@ -154,6 +169,8 @@ export class Sincronizador {
       do {
         this.otraVez = false;
         await this.intentarGuardar();
+        // Si llegó otra llamada mientras se guardaba, se atiende, pero nunca en bucle cerrado.
+        if (this.otraVez && this.pendientes.length > 0) await this.esperar(pausaTrasConflicto(0));
       } while (this.otraVez && this.pendientes.length > 0);
     } finally {
       this.ocupado = false;
@@ -182,6 +199,8 @@ export class Sincronizador {
         }
         this.version = remoto.version;
         this.entorno.escribir(rebasar(remoto.estado, this.pendientes, this.entorno.leer()));
+        // Nunca reintentar en bucle cerrado: entre intento e intento se respira.
+        if (intento < MAX_REINTENTOS - 1) await this.esperar(pausaTrasConflicto(intento));
       }
     }
     this.entorno.avisar("error");
