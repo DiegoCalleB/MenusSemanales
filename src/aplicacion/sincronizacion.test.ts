@@ -29,13 +29,21 @@ class NubeFalsa implements Nube {
 }
 
 /** Un dispositivo: su estado local, su sincronizador y un registro de estados. */
-function dispositivo(nube: Nube, inicial: EstadoHogar = estadoInicialDemo()) {
+function dispositivo(
+  nube: Nube,
+  inicial: EstadoHogar = estadoInicialDemo(),
+  esperar: (ms: number) => Promise<void> = () => Promise.resolve(),
+) {
   const d = { estado: inicial, avisos: [] as EstadoSync[], s: null as unknown as Sincronizador };
-  d.s = new Sincronizador(nube, {
-    leer: () => d.estado,
-    escribir: (e) => (d.estado = e),
-    avisar: (x) => d.avisos.push(x),
-  });
+  d.s = new Sincronizador(
+    nube,
+    {
+      leer: () => d.estado,
+      escribir: (e) => (d.estado = e),
+      avisar: (x) => d.avisos.push(x),
+    },
+    { esperar },
+  );
   const hacer = (a: Accion) => {
     d.estado = reducir(d.estado, a);
     d.s.registrar(a);
@@ -159,6 +167,26 @@ describe("sincronización entre dispositivos", () => {
     };
     await b.d.s.sincronizar();
     expect(b.d.avisos.at(-1)).toBe("error");
+  });
+
+  it("tras un conflicto espera cada vez más y nunca reintenta en bucle cerrado", async () => {
+    const nube = new NubeFalsa();
+    const pausas: number[] = [];
+    const a = dispositivo(nube, estadoInicialDemo(), (ms) => {
+      pausas.push(ms);
+      return Promise.resolve();
+    });
+    await a.d.s.iniciar();
+    a.hacer({ tipo: "manual/anadir", nombre: "Sal" });
+    let llamadas = 0;
+    nube.guardar = async () => {
+      llamadas++;
+      throw new ConflictoVersion(); // choca siempre
+    };
+    await a.d.s.sincronizar();
+    expect(llamadas).toBe(5); // MAX_REINTENTOS, ni una más
+    expect(pausas).toEqual([250, 500, 1000, 2000]);
+    expect(a.d.avisos.at(-1)).toBe("error");
   });
 
   it("el primer contacto sin red lanza el error y avisa", async () => {
