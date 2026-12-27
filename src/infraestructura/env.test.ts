@@ -1,5 +1,5 @@
-import { describe, expect, it } from "vitest";
-import { diagnosticarEnvPublico, parsearEnvPublico } from "./env";
+import { describe, expect, it, vi } from "vitest";
+import { diagnosticarEnvPublico, envPublico, parsearEnvPublico } from "./env";
 
 const validas = {
   NEXT_PUBLIC_SUPABASE_URL: "https://ejemplo.supabase.co",
@@ -28,6 +28,22 @@ describe("parsearEnvPublico", () => {
     expect(() =>
       parsearEnvPublico({ ...validas, NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "sb_secret_xyz" }),
     ).toThrow(/publishable/);
+  });
+});
+
+describe("envPublico", () => {
+  it("lee las variables del proceso una sola vez y cachea el resultado", () => {
+    vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "https://ejemplo.supabase.co");
+    vi.stubEnv("NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY", "sb_publishable_abc");
+    try {
+      const primera = envPublico();
+      expect(primera.NEXT_PUBLIC_SUPABASE_URL).toBe("https://ejemplo.supabase.co");
+      // Cambiar el entorno después no cambia lo ya leído: es la misma referencia.
+      vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "https://otra.supabase.co");
+      expect(envPublico()).toBe(primera);
+    } finally {
+      vi.unstubAllEnvs();
+    }
   });
 });
 
