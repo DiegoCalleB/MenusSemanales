@@ -6,6 +6,12 @@ tiempo real. Diseñada desde el primer día para varios hogares.
 
 Trabajo Fin de Máster · Máster de Desarrollo con IA (The Big School).
 
+**En vivo: [yaestahecho.up.railway.app](https://yaestahecho.up.railway.app)** (aplicación personal, acceso con cuenta).
+
+## Estado
+
+En producción y en uso diario. Más de 1.300 tests unitarios y tests de aislamiento RLS sobre un Postgres efímero en CI.
+
 ## Stack
 
 Next.js 16 (App Router) · React 19 · TypeScript estricto · Tailwind CSS 4 · Supabase (Postgres 17,
