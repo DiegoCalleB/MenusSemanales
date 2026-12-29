@@ -2646,3 +2646,92 @@ describe("citas sorpresa (D-217)", () => {
     expect(reducir(e, { tipo: "agenda/secreta", id: "no-existe", secreta: true })).toBe(e);
   });
 });
+
+describe("tareas del hogar (D-218)", () => {
+  const base = () => ({ ...estadoInicialDemo(), tareasHogar: [] });
+  const nueva = {
+    tipo: "tarea-hogar/guardar" as const,
+    titulo: "Pedir cita para la revisión del coche",
+    categoria: "mantenimiento" as const,
+    urgencia: "alta" as const,
+    importancia: "media" as const,
+    fecha: "2026-11-20" as const,
+    esperaA: "",
+  };
+
+  it("apunta naciendo pendiente, con su fecha de alta; urgencia e importancia van por separado", () => {
+    const e = reducir(base(), nueva);
+    expect(e.tareasHogar).toHaveLength(1);
+    expect(e.tareasHogar[0]).toMatchObject({
+      titulo: "Pedir cita para la revisión del coche",
+      categoria: "mantenimiento",
+      urgencia: "alta",
+      importancia: "media",
+      fecha: "2026-11-20",
+      estado: "pendiente",
+      creadoEn: e.hoy,
+      hechoEn: null,
+    });
+  });
+
+  it("edita sin tocar el estado ni la fecha de alta, y rechaza lo que no vale", () => {
+    let e = reducir(base(), nueva);
+    const id = e.tareasHogar[0]!.id;
+    e = reducir(e, { tipo: "tarea-hogar/estado", id, estado: "en-curso" });
+    e = reducir(e, {
+      ...nueva,
+      id,
+      titulo: "Pedir cita para la ITV",
+      urgencia: "baja",
+      importancia: "alta",
+      fecha: null,
+    });
+    expect(e.tareasHogar[0]).toMatchObject({
+      titulo: "Pedir cita para la ITV",
+      urgencia: "baja",
+      importancia: "alta",
+      fecha: null,
+      estado: "en-curso",
+    });
+    expect(reducir(e, { ...nueva, id, titulo: " " }).aviso?.tipo).toBe("error");
+    expect(reducir(e, { ...nueva, id, fecha: "2026-04-31" }).tareasHogar[0]?.titulo).toBe(
+      "Pedir cita para la ITV",
+    );
+    expect(reducir(e, { ...nueva, id: "no-existe" })).toBe(e);
+  });
+
+  it("pasa por en curso y en espera, se hace (con su día) y se reabre sin día", () => {
+    let e = reducir(base(), nueva);
+    const id = e.tareasHogar[0]!.id;
+    e = reducir(e, { tipo: "tarea-hogar/estado", id, estado: "en-espera" });
+    expect(e.tareasHogar[0]).toMatchObject({ estado: "en-espera", hechoEn: null });
+    e = reducir(e, { tipo: "tarea-hogar/estado", id, estado: "hecha" });
+    expect(e.tareasHogar[0]).toMatchObject({ estado: "hecha", hechoEn: e.hoy });
+    e = reducir(e, { tipo: "tarea-hogar/estado", id, estado: "pendiente" });
+    expect(e.tareasHogar[0]).toMatchObject({ estado: "pendiente", hechoEn: null });
+    expect(reducir(e, { tipo: "tarea-hogar/estado", id: "no-existe", estado: "hecha" })).toBe(e);
+  });
+
+  it("borra una y limpia solo las hechas", () => {
+    let e = reducir(base(), nueva);
+    e = reducir(e, { ...nueva, titulo: "Otra" });
+    const [primera, segunda] = e.tareasHogar;
+    e = reducir(e, { tipo: "tarea-hogar/estado", id: primera!.id, estado: "hecha" });
+    expect(reducir(e, { tipo: "tarea-hogar/limpiar" }).tareasHogar.map((t) => t.id)).toEqual([
+      segunda!.id,
+    ]);
+    expect(reducir(e, { tipo: "tarea-hogar/borrar", id: segunda!.id }).tareasHogar).toHaveLength(1);
+  });
+
+  it("el mismo idBase da el mismo id, y lo guardado antes de D-218 se completa al normalizar", () => {
+    const idBase = "33333333-3333-4333-8333-333333333333";
+    expect(reducir(base(), { ...nueva, idBase }).tareasHogar[0]?.id).toBe(
+      reducir(base(), { ...nueva, idBase }).tareasHogar[0]?.id,
+    );
+    const viejo = { ...base() } as Record<string, unknown>;
+    delete viejo.tareasHogar;
+    expect(normalizar(viejo as never).tareasHogar).toEqual([]);
+    const conDatos = reducir(base(), nueva);
+    expect(normalizar(conDatos).tareasHogar).toEqual(conDatos.tareasHogar);
+  });
+});

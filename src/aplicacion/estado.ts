@@ -42,6 +42,13 @@ import {
   validarPendiente,
 } from "@/dominio/pendientes";
 import {
+  MAX_TAREAS_HOGAR,
+  type EstadoTareaHogar,
+  type TareaHogar,
+  sinHechasViejas as sinHechasViejasTareaHogar,
+  validarTareaHogar,
+} from "@/dominio/tareas-hogar";
+import {
   MAX_OBJETIVOS,
   type Objetivo,
   leerLista,
@@ -254,6 +261,8 @@ export interface EstadoHogar {
   vencimientos: Vencimiento[];
   /** Pendientes sin fecha (D-175): lo que hay que hacer «algún día». */
   pendientes: Pendiente[];
+  /** Tareas del hogar (D-218): lo puntual de la casa, con categoría, urgencia, importancia y fecha. En el documento. */
+  tareasHogar: TareaHogar[];
   /** Objetivos a plazos de cada persona (D-195): personales, no salen de la app. */
   objetivos: Objetivo[];
   /** Qué tarjetas ve cada persona en «Hoy» y en qué orden (D-196). */
@@ -495,6 +504,23 @@ export type Accion =
   | { tipo: "pendiente/borrar"; id: string }
   /** Quita de la lista los que ya están hechos. */
   | { tipo: "pendiente/limpiar" }
+  /** Apunta (o cambia, con `id`) una tarea del hogar (D-218): nace «pendiente». */
+  | {
+      tipo: "tarea-hogar/guardar";
+      id?: string;
+      titulo: string;
+      categoria: TareaHogar["categoria"];
+      urgencia: TareaHogar["urgencia"];
+      importancia: TareaHogar["importancia"];
+      fecha: FechaIso | null;
+      esperaA: string;
+      idBase?: string;
+    }
+  /** Cambia el estado de una tarea del hogar: pendiente, en curso, en espera o hecha. */
+  | { tipo: "tarea-hogar/estado"; id: string; estado: EstadoTareaHogar }
+  | { tipo: "tarea-hogar/borrar"; id: string }
+  /** Quita de la lista las que ya están hechas. */
+  | { tipo: "tarea-hogar/limpiar" }
   /** Objetivos a plazos (D-195). */
   | {
       tipo: "objetivo/anadir";
@@ -629,6 +655,7 @@ export const ACCIONES_QUE_CREAN = [
   "medicacion/guardar",
   "vencimiento/guardar",
   "pendiente/anadir",
+  "tarea-hogar/guardar",
   "repetida/anadir",
   "premio/guardar",
   "premio/canjear",
@@ -1055,6 +1082,7 @@ const normalizarCampos = (e: EstadoHogar): EstadoHogar =>
   Array.isArray(e.gustosBarrio) &&
   Array.isArray(e.vencimientos) &&
   Array.isArray(e.pendientes) &&
+  Array.isArray(e.tareasHogar) &&
   Array.isArray(e.objetivos) &&
   e.objetivos.every((o) => typeof o.creadoEn === "string" && o.cada !== undefined) &&
   Array.isArray(e.ajustesHoy) &&
@@ -1089,6 +1117,8 @@ const normalizarCampos = (e: EstadoHogar): EstadoHogar =>
         gustosBarrio: Array.isArray(e.gustosBarrio) ? e.gustosBarrio : [],
         vencimientos: Array.isArray(e.vencimientos) ? e.vencimientos : [],
         pendientes: Array.isArray(e.pendientes) ? e.pendientes : [],
+        // Las tareas del hogar llegan con D-218: lo guardado antes no las trae.
+        tareasHogar: Array.isArray(e.tareasHogar) ? e.tareasHogar : [],
         // Los objetivos de antes de D-198 no llevaban fecha de alta, paso ni repetición.
         objetivos: Array.isArray(e.objetivos)
           ? e.objetivos.map((o) => ({
@@ -2797,6 +2827,60 @@ export function reducir(e: EstadoHogar, accion: Accion): EstadoHogar {
 
     case "pendiente/limpiar":
       return { ...e, pendientes: e.pendientes.filter((x) => x.hechoEn === null) };
+
+    case "tarea-hogar/guardar": {
+      const fallo = (t: string): EstadoHogar => ({
+        ...e,
+        siguienteId: e.siguienteId + 1,
+        aviso: error(e, t),
+      });
+      const r = validarTareaHogar(accion);
+      if (!r.ok) return fallo(r.motivo);
+      if (accion.id) {
+        if (!e.tareasHogar.some((x) => x.id === accion.id)) return e;
+        return {
+          ...e,
+          tareasHogar: e.tareasHogar.map((x) => (x.id === accion.id ? { ...x, ...r.datos } : x)),
+        };
+      }
+      const vivas = sinHechasViejasTareaHogar(e.tareasHogar, e.hoy);
+      if (vivas.length >= MAX_TAREAS_HOGAR)
+        return fallo("Ya hay demasiadas tareas del hogar: haz o quita alguna.");
+      const id = idNuevo(accion.idBase, "tarea-hogar", "0", `tho-${e.siguienteId}`);
+      return {
+        ...e,
+        tareasHogar: [
+          ...vivas,
+          { id, ...r.datos, estado: "pendiente" as const, creadoEn: e.hoy, hechoEn: null },
+        ],
+        siguienteId: e.siguienteId + 1,
+      };
+    }
+
+    case "tarea-hogar/estado": {
+      if (!e.tareasHogar.some((x) => x.id === accion.id)) return e;
+      return {
+        ...e,
+        tareasHogar: sinHechasViejasTareaHogar(
+          e.tareasHogar.map((x) =>
+            x.id === accion.id
+              ? {
+                  ...x,
+                  estado: accion.estado,
+                  hechoEn: accion.estado === "hecha" ? e.hoy : null,
+                }
+              : x,
+          ),
+          e.hoy,
+        ),
+      };
+    }
+
+    case "tarea-hogar/borrar":
+      return { ...e, tareasHogar: e.tareasHogar.filter((x) => x.id !== accion.id) };
+
+    case "tarea-hogar/limpiar":
+      return { ...e, tareasHogar: e.tareasHogar.filter((x) => x.estado !== "hecha") };
 
     case "vencimiento/guardar": {
       const fallo = (t: string): EstadoHogar => ({

@@ -30,6 +30,7 @@ const RUTAS = [
   "/menu/platos",
   "/compartir",
   "/tareas",
+  "/tareas-hogar",
   "/mochila",
   "/medicacion",
   "/semana",
@@ -2770,6 +2771,85 @@ test.describe("pendientes sin fecha (D-175)", () => {
     await pagina.getByRole("button", { name: "Quitar Arreglar la persiana" }).click();
     await pagina.getByRole("button", { name: "Sí, quitar" }).click();
     await expect(lista.getByRole("listitem")).toHaveCount(1);
+    await contexto.close();
+  });
+});
+
+test.describe("tareas del hogar (D-218)", () => {
+  test("se apunta, se ve en limpieza mental, cambia de estado y se hace, en el móvil", async ({
+    browser,
+  }) => {
+    const { contexto, pagina } = await abrir(browser, 360, 740);
+    await cargar(pagina, "/tareas-hogar");
+
+    // La demo trae una vencida, una en curso, una en espera y una hecha.
+    const avanzar = pagina.getByRole("region", { name: /Puedes avanzar/ });
+    await expect(avanzar).toContainText("Cambiar el filtro de la campana");
+    await expect(avanzar).toContainText("vencida");
+    await expect(avanzar.getByRole("listitem").first()).toContainText(
+      "Cambiar el filtro de la campana",
+    );
+    const espera = pagina.getByRole("region", { name: /En espera/ });
+    await expect(espera).toContainText("Arreglar la persiana del salón");
+    await expect(espera).toContainText("a que el casero conteste");
+
+    // Se llega desde las pestañas del pilar Casa.
+    await pagina.getByRole("link", { name: "Tareas hogar" }).click();
+    await expect(pagina.getByRole("heading", { level: 1 })).toContainText("Tareas del hogar");
+
+    // Apuntar una nueva: sin título no vale y lo dice.
+    const form = pagina.getByRole("form", { name: "Apuntar una tarea del hogar" });
+    await form.getByRole("button", { name: "＋ Apuntar" }).click();
+    await expect(form.getByRole("alert")).toContainText("Escribe qué hay que hacer");
+    await form.getByLabel("¿Qué hay que hacer?").fill("Revisar el termo");
+    await form.getByRole("button", { name: /Mantenimiento/ }).click();
+    await form
+      .getByRole("group", { name: "Urgencia" })
+      .getByRole("button", { name: "Alta" })
+      .click();
+    await form
+      .getByRole("group", { name: "Importancia" })
+      .getByRole("button", { name: "Alta" })
+      .click();
+    await form.getByLabel("Día (si tiene)").fill("2026-11-04");
+    await form.getByRole("button", { name: "＋ Apuntar" }).click();
+    await expect(avanzar).toContainText("Revisar el termo");
+    // Lo vencido manda: la nueva (de hoy, urgencia e importancia altas) va tras las vencidas.
+    await expect(avanzar.getByRole("listitem").first()).toContainText(
+      "Cambiar el filtro de la campana",
+    );
+
+    // Cambiar de estado: a «en espera» (con a qué se espera) y luego a hecha.
+    const fila = avanzar.getByRole("listitem").filter({ hasText: "Revisar el termo" });
+    await fila.getByLabel("Estado de Revisar el termo").selectOption("en-espera");
+    await expect(avanzar).not.toContainText("Revisar el termo");
+    await expect(espera).toContainText("Revisar el termo");
+    await espera
+      .getByRole("listitem")
+      .filter({ hasText: "Revisar el termo" })
+      .getByLabel("Estado de Revisar el termo")
+      .selectOption("hecha");
+    await expect(espera).not.toContainText("Revisar el termo");
+
+    // Con las hechas a la vista, aparece en «Hechas» y se puede reabrir.
+    await pagina.getByRole("button", { name: "Con las hechas" }).click();
+    await pagina.getByText(/Hechas \(/).click();
+    const hechas = pagina.locator("details.tarjeta");
+    await expect(hechas).toContainText("Revisar el termo");
+    await hechas
+      .getByRole("listitem")
+      .filter({ hasText: "Revisar el termo" })
+      .getByLabel("Estado de Revisar el termo")
+      .selectOption("pendiente");
+    await expect(avanzar).toContainText("Revisar el termo");
+
+    // El filtro por categoría deja solo lo suyo.
+    await pagina
+      .getByRole("group", { name: "Filtrar por categoría" })
+      .getByRole("button", { name: /Niñas/ })
+      .click();
+    await expect(avanzar).toContainText("Comprar la mochila nueva de Alba");
+    await expect(avanzar).not.toContainText("Cambiar el filtro de la campana");
     await contexto.close();
   });
 });
