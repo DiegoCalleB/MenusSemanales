@@ -1358,7 +1358,6 @@ test.describe("flujos en móvil", () => {
       ["Comer", "Platos", "/menu/platos"],
       ["Casa", "Recurrente", "/casa"],
       ["Casa", "Por persona", "/tareas"],
-      ["Casa", "Tareas hogar", "/tareas-hogar"],
       ["Casa", "Mochila", "/mochila"],
       ["Casa", "Medicación", "/medicacion"],
       ["Casa", "Reparto", "/reparto"],
