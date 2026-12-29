@@ -2798,7 +2798,8 @@ test.describe("tareas del hogar (D-218)", () => {
     await pagina.getByRole("link", { name: "Tareas hogar" }).click();
     await expect(pagina.getByRole("heading", { level: 1 })).toContainText("Tareas del hogar");
 
-    // Apuntar una nueva: sin título no vale y lo dice.
+    // Apuntar una nueva: el formulario se abre con su botón, como en el resto de la app.
+    await pagina.getByRole("button", { name: "＋ Apuntar una tarea" }).click();
     const form = pagina.getByRole("form", { name: "Apuntar una tarea del hogar" });
     await form.getByRole("button", { name: "＋ Apuntar" }).click();
     await expect(form.getByRole("alert")).toContainText("Escribe qué hay que hacer");
