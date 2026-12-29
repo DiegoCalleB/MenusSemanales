@@ -23,6 +23,7 @@ function base(extra: Partial<EstadoHogar> = {}): EstadoHogar {
     cumples: [],
     vencimientos: [],
     pendientes: [],
+    tareasHogar: [],
     casa: [],
     tareas: [],
     mochila: [],
@@ -461,5 +462,61 @@ describe("elementosBuscables: lo que nunca entra", () => {
     const out = elementosBuscables(demo);
     expect(out.filter((x) => x.tipo === "plato")).toHaveLength(demo.platos.length);
     expect(out.filter((x) => x.tipo === "despensa")).toHaveLength(demo.despensa.length);
+  });
+});
+
+describe("elementosBuscables: tareas del hogar (D-218)", () => {
+  it("una tarea sin hacer sale con su categoría y cuándo toca; la hecha no sale", () => {
+    const out = elementosBuscables(
+      base({
+        tareasHogar: [
+          {
+            id: "th1",
+            titulo: "Cambiar el filtro de la campana",
+            categoria: "mantenimiento",
+            urgencia: "media",
+            importancia: "alta",
+            fecha: HOY,
+            estado: "pendiente",
+            esperaA: "",
+            creadoEn: HOY,
+            hechoEn: null,
+          },
+          {
+            id: "th2",
+            titulo: "Arreglar la persiana",
+            categoria: "casa",
+            urgencia: "baja",
+            importancia: "media",
+            fecha: null,
+            estado: "en-espera",
+            esperaA: "a que conteste el casero",
+            creadoEn: HOY,
+            hechoEn: null,
+          },
+          {
+            id: "th3",
+            titulo: "Ya está hecho",
+            categoria: "casa",
+            urgencia: "baja",
+            importancia: "baja",
+            fecha: null,
+            estado: "hecha",
+            esperaA: "",
+            creadoEn: HOY,
+            hechoEn: HOY,
+          },
+        ],
+      }),
+    );
+    expect(out).toHaveLength(2);
+    expect(out[0]).toMatchObject({
+      tipo: "tarea-hogar",
+      emoji: "🔧",
+      titulo: "Cambiar el filtro de la campana",
+      detalle: "Mantenimiento · hoy",
+      href: "/tareas-hogar",
+    });
+    expect(out[1]).toMatchObject({ detalle: "Casa · sin fecha · en espera" });
   });
 });

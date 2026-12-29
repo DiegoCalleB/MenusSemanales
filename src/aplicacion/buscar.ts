@@ -3,6 +3,11 @@ import { type Buscable } from "@/dominio/busqueda";
 import { proximaFecha } from "@/dominio/cumples";
 import { diasHasta, textoCuando, textoRepite, CATEGORIAS } from "@/dominio/vencimientos";
 import { textoEspera } from "@/dominio/pendientes";
+import {
+  emojiCategoria,
+  textoCategoria,
+  textoCuando as textoCuandoTarea,
+} from "@/dominio/tareas-hogar";
 import { articulosPendientes, type EstadoHogar } from "./estado";
 
 const MESES = [
@@ -95,6 +100,18 @@ export function elementosBuscables(
       titulo: p.texto,
       detalle: `${textoEspera(p.creadoEn, e.hoy)}${p.personaId ? ` · ${nombre(p.personaId)}` : ""}`,
       href: "/fechas#sin-fecha",
+    });
+  }
+  for (const t of e.tareasHogar.filter((x) => x.estado !== "hecha")) {
+    out.push({
+      id: `tarea-hogar-${t.id}`,
+      tipo: "tarea-hogar",
+      emoji: emojiCategoria(t.categoria),
+      titulo: t.titulo,
+      detalle: `${textoCategoria(t.categoria)} · ${textoCuandoTarea(t, e.hoy)}${t.estado === "en-espera" ? " · en espera" : ""}`,
+      extra: t.esperaA,
+      href: "/tareas-hogar",
+      ...(t.fecha ? { fecha: t.fecha } : {}),
     });
   }
   for (const p of barrio) {

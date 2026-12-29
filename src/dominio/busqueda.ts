@@ -12,6 +12,7 @@ export type TipoResultado =
   | "barrio"
   | "papel"
   | "pendiente"
+  | "tarea-hogar"
   | "casa"
   | "tarea"
   | "mochila"
@@ -26,6 +27,7 @@ export const TIPOS: ReadonlyArray<{ id: TipoResultado; texto: string; emoji: str
   { id: "cumple", texto: "Cumpleaños", emoji: "🎂" },
   { id: "papel", texto: "Papeles y vencimientos", emoji: "📄" },
   { id: "pendiente", texto: "Pendientes", emoji: "📝" },
+  { id: "tarea-hogar", texto: "Tareas del hogar", emoji: "🧺" },
   { id: "barrio", texto: "Planes del barrio", emoji: "🏘️" },
   { id: "casa", texto: "Casa", emoji: "🏠" },
   { id: "tarea", texto: "Tareas por persona", emoji: "✅" },
