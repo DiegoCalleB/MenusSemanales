@@ -39,6 +39,9 @@ export function TareasHogar() {
   const avanzar = filtrarTareasHogar(grupos.avanzar, { categoria, estado: "abiertas" });
   const enEspera = filtrarTareasHogar(grupos.enEspera, { categoria, estado: "en-espera" });
   const hechas = filtrarTareasHogar(grupos.hechas, { categoria, estado: "hecha" });
+  const sinTareas = estado.tareasHogar.length === 0;
+  const vencidas = grupos.urgentesHoy.filter((t) => t.fecha !== null && t.fecha < hoy).length;
+  const deHoy = grupos.urgentesHoy.length - vencidas;
 
   return (
     <div className="flex flex-col gap-4">
@@ -93,21 +96,29 @@ export function TareasHogar() {
           <span className="text-tinta-suave text-base font-medium"> · {avanzar.length}</span>
         </h2>
         {grupos.urgentesHoy.length > 0 && categoria === "todas" && (
-          <p className="text-base">
-            <strong>
-              {grupos.urgentesHoy.length}{" "}
-              {grupos.urgentesHoy.length === 1
-                ? "cosa vencida o de hoy"
-                : "cosas vencidas o de hoy"}
-            </strong>
-            : van las primeras de la lista.
+          <p className="text-base" role="status">
+            {vencidas > 0 && (
+              <strong className="text-peligro-texto">
+                {vencidas} vencida{vencidas === 1 ? "" : "s"}
+                {deHoy > 0 ? " · " : ""}
+              </strong>
+            )}
+            {deHoy > 0 && (
+              <strong>
+                {deHoy} de hoy
+                {vencidas > 0 ? " · " : ""}
+              </strong>
+            )}{" "}
+            van las primeras de la lista.
           </p>
         )}
         {avanzar.length === 0 ? (
           <p className="text-tinta-suave text-base">
             {conFiltro
               ? "Nada que avanzar con ese filtro."
-              : "Cabeza despejada: no hay nada esperando que lo hagas. 🎉"}
+              : sinTareas
+                ? "Todavía no has apuntado ninguna tarea. Apunta la primera con el botón de arriba y la verás aquí, ordenada por lo que más prisa corre."
+                : "Cabeza despejada: no hay nada esperando que lo hagas. 🎉"}
           </p>
         ) : (
           <ul className="flex flex-col gap-2">
@@ -191,6 +202,7 @@ function SelectorNivel({
 }
 
 function CamposTarea({
+  autoFoco = false,
   titulo,
   setTitulo,
   categoria,
@@ -204,6 +216,7 @@ function CamposTarea({
   esperaA,
   setEsperaA,
 }: {
+  autoFoco?: boolean;
   titulo: string;
   setTitulo: (v: string) => void;
   categoria: CategoriaTareaHogar;
@@ -223,6 +236,7 @@ function CamposTarea({
         <input
           className="campo"
           value={titulo}
+          autoFocus={autoFoco}
           maxLength={MAX_TITULO_TAREA_HOGAR}
           placeholder="Cambiar el filtro de la campana, pedir cita…"
           onChange={(e) => setTitulo(e.target.value)}
@@ -270,6 +284,7 @@ function CamposTarea({
 
 function NuevaTareaHogar() {
   const guardar = useGuardar();
+  const [abierta, setAbierta] = useState(false);
   const [titulo, setTitulo] = useState("");
   const [categoria, setCategoria] = useState<CategoriaTareaHogar>("casa");
   const [urgencia, setUrgencia] = useState<NivelTareaHogar>("media");
@@ -295,7 +310,16 @@ function NuevaTareaHogar() {
       setTitulo("");
       setFecha("");
       setEsperaA("");
+      setAbierta(false);
     }
+  }
+
+  if (!abierta) {
+    return (
+      <button type="button" className="boton w-fit" onClick={() => setAbierta(true)}>
+        ＋ Apuntar una tarea
+      </button>
+    );
   }
 
   return (
@@ -306,6 +330,7 @@ function NuevaTareaHogar() {
       className="border-borde bg-superficie flex flex-col gap-3 rounded-2xl border p-3"
     >
       <CamposTarea
+        autoFoco
         titulo={titulo}
         setTitulo={setTitulo}
         categoria={categoria}
@@ -324,9 +349,14 @@ function NuevaTareaHogar() {
           {problema}
         </p>
       )}
-      <button type="submit" className="boton w-fit">
-        ＋ Apuntar
-      </button>
+      <div className="flex flex-wrap gap-2">
+        <button type="submit" className="boton w-fit">
+          ＋ Apuntar
+        </button>
+        <button type="button" className="boton-suave w-fit" onClick={() => setAbierta(false)}>
+          Cancelar
+        </button>
+      </div>
     </form>
   );
 }
@@ -338,6 +368,12 @@ function FilaTareaHogar({ t }: { t: TareaHogar }) {
   const hecha = t.estado === "hecha";
   const cuando = textoCuando(t, estado.hoy);
   const vencida = !hecha && t.fecha !== null && t.fecha < estado.hoy;
+  const esHoy = !hecha && t.fecha !== null && t.fecha === estado.hoy;
+  const colorFila = vencida
+    ? "bg-peligro-fondo border-transparent"
+    : esHoy
+      ? "bg-aviso-fondo border-transparent"
+      : "bg-fondo border-borde";
 
   if (modo === "editar") {
     return (
@@ -347,7 +383,7 @@ function FilaTareaHogar({ t }: { t: TareaHogar }) {
     );
   }
   return (
-    <li className="border-borde bg-fondo flex flex-col gap-1 rounded-2xl border p-1.5">
+    <li className={`flex flex-col gap-1 rounded-2xl border p-1.5 ${colorFila}`}>
       <div className="flex items-center gap-2">
         <p
           className={`min-w-0 flex-1 px-1 text-base ${hecha ? "text-tinta-suave line-through" : ""}`}
@@ -356,7 +392,7 @@ function FilaTareaHogar({ t }: { t: TareaHogar }) {
           <strong>{t.titulo}</strong>
           <span className="text-tinta-suave block text-sm">
             {textoCategoria(t.categoria)} · {cuando}
-            {vencida && <span className="font-bold"> · vencida</span>}
+            {vencida && <span className="text-peligro-texto font-bold"> · vencida</span>}
             {!hecha && (
               <>
                 {" "}
