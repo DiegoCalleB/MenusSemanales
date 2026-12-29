@@ -458,6 +458,13 @@ export function estadoInicialDemo(): EstadoHogar {
     gustosBarrio: [],
     vencimientos: [],
     pendientes: [],
+    // Tareas del hogar de ejemplo (D-218): una vencida, una en curso, una en espera y una hecha.
+    tareasHogar: [
+      { id: "th-filtro", titulo: "Cambiar el filtro de la campana", categoria: "mantenimiento", urgencia: "media", importancia: "alta", fecha: "2026-10-30", estado: "pendiente", esperaA: "", creadoEn: "2026-10-25", hechoEn: null },
+      { id: "th-mochila", titulo: "Comprar la mochila nueva de Alba", categoria: "ninas", urgencia: "alta", importancia: "media", fecha: "2026-11-03", estado: "en-curso", esperaA: "", creadoEn: "2026-10-28", hechoEn: null },
+      { id: "th-persiana", titulo: "Arreglar la persiana del salón", categoria: "casa", urgencia: "baja", importancia: "media", fecha: null, estado: "en-espera", esperaA: "a que el casero conteste", creadoEn: "2026-10-20", hechoEn: null },
+      { id: "th-bombillas", titulo: "Comprar bombillas para el pasillo", categoria: "compras", urgencia: "baja", importancia: "baja", fecha: null, estado: "hecha", esperaA: "", creadoEn: "2026-10-27", hechoEn: "2026-10-31" },
+    ], // prettier-ignore
     objetivos: [],
     ajustesHoy: [],
     repetidas: [],

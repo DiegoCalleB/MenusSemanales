@@ -29,6 +29,7 @@ const RUTAS = [
   "/despensa",
   "/casa",
   "/tareas",
+  "/tareas-hogar",
   "/mochila",
   "/medicacion",
   "/reparto",

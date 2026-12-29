@@ -42,6 +42,7 @@ export const PILARES: readonly Pilar[] = [
     pestanas: [
       { href: "/casa", texto: "Recurrente" },
       { href: "/tareas", texto: "Por persona" },
+      { href: "/tareas-hogar", texto: "Tareas hogar" },
       { href: "/mochila", texto: "Mochila" },
       { href: "/medicacion", texto: "Medicación" },
       { href: "/reparto", texto: "Reparto" },

@@ -757,6 +757,7 @@ export function estadoModoDiego(hoy: string): EstadoHogar {
     gustosBarrio: [],
     vencimientos: [],
     pendientes: [],
+    tareasHogar: [],
     objetivos: [],
     ajustesHoy: [],
     repetidas: [],
