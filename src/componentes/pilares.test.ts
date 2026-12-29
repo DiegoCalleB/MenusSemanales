@@ -17,6 +17,7 @@ describe("pilares de la app", () => {
       "/despensa": "comer",
       "/casa": "casa",
       "/tareas": "casa",
+      "/tareas-hogar": "casa",
       "/reparto": "casa",
       "/fechas": "fechas",
       "/calendario": "fechas",
