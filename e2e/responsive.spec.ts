@@ -1358,6 +1358,7 @@ test.describe("flujos en móvil", () => {
       ["Comer", "Platos", "/menu/platos"],
       ["Casa", "Recurrente", "/casa"],
       ["Casa", "Por persona", "/tareas"],
+      ["Casa", "Tareas hogar", "/tareas-hogar"],
       ["Casa", "Mochila", "/mochila"],
       ["Casa", "Medicación", "/medicacion"],
       ["Casa", "Reparto", "/reparto"],
@@ -2584,6 +2585,7 @@ test.describe("barra lateral con apartados (D-142)", () => {
     await expect(casa.getByRole("link")).toHaveText([
       "Recurrente",
       "Por persona",
+      "Tareas hogar",
       "Mochila",
       "Medicación",
       "Reparto",
