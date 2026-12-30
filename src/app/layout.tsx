@@ -11,6 +11,9 @@ export const metadata: Metadata = {
   description: "Menú, compra, casa y cole sin carga mental: tú descansa, yo me encargo.",
   applicationName: "¡Hecho!",
   appleWebApp: { capable: true, title: "Hecho", statusBarStyle: "default" },
+  // Safari de iOS sigue mirando esta meta clásica para abrir la PWA instalada sin barras del
+  // navegador; Next solo emite la estándar (mobile-web-app-capable), así que se añade a mano.
+  other: { "apple-mobile-web-app-capable": "yes" },
 };
 
 export const viewport: Viewport = {
