@@ -3088,7 +3088,7 @@ test.describe("una sola caja con IA (D-178)", () => {
     await contexto.close();
   });
 
-  test("si la IA no está disponible, lo dice y deja usar las otras pestañas", async ({
+  test("si la IA no está disponible, se apunta igual con las reglas de siempre (D-220)", async ({
     browser,
   }) => {
     const { contexto, pagina } = await abrir(browser, 390, 844);
@@ -3104,12 +3104,16 @@ test.describe("una sola caja con IA (D-178)", () => {
     const dialogo = pagina.getByRole("dialog", { name: "Apuntar" });
     await dialogo.getByLabel("Qué quieres apuntar").fill("comprar leche");
     await dialogo.getByRole("button", { name: "✨ Entender" }).click();
-    await expect(dialogo.getByRole("alert")).toContainText("La IA no está activada");
-    await expect(dialogo.getByLabel("Qué quieres apuntar")).toHaveValue("comprar leche");
+    // Sin IA no hay error que enseñar (D-220): el respaldo lo deja como un pendiente tal cual.
+    await expect(dialogo.getByRole("status")).toContainText("en Pendientes");
+    await expect(dialogo.getByRole("status")).toContainText("comprar leche");
+    await expect(dialogo.getByLabel("Qué quieres apuntar")).toHaveValue("");
     await contexto.close();
   });
 
-  test("si no encuentra nada que apuntar, lo dice", async ({ browser }) => {
+  test("si la IA no encuentra nada, el texto se apunta como un pendiente tal cual (D-220)", async ({
+    browser,
+  }) => {
     const { contexto, pagina } = await abrir(browser, 390, 844);
     await pagina.route("**/api/ia/captura", (ruta) =>
       ruta.fulfill({
@@ -3123,7 +3127,8 @@ test.describe("una sola caja con IA (D-178)", () => {
     const dialogo = pagina.getByRole("dialog", { name: "Apuntar" });
     await dialogo.getByLabel("Qué quieres apuntar").fill("hola qué tal");
     await dialogo.getByRole("button", { name: "✨ Entender" }).click();
-    await expect(dialogo.getByRole("alert")).toContainText("No he encontrado nada que apuntar");
+    await expect(dialogo.getByRole("status")).toContainText("en Pendientes");
+    await expect(dialogo.getByRole("status")).toContainText("hola qué tal");
     await contexto.close();
   });
 });
