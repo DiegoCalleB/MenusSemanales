@@ -131,7 +131,11 @@ export function equilibrioDemoPublica(
   e: EstadoHogar = estadoDemoPublica(),
 ): GrupoEquilibrioDemo[] {
   const cenas: Record<FechaIso, GrupoPlato> = {};
-  for (const c of e.comidas) cenas[c.fecha] = c.plato.grupo;
+  for (const c of e.comidas) {
+    // La comida planificada guarda el plato sin grupo; el grupo vive en el catálogo de platos.
+    const grupo = e.platos.find((p) => p.id === c.plato.id)?.grupo;
+    if (grupo) cenas[c.fecha] = grupo;
+  }
   const conteo = contarSemana(e.hoy, e.colegio, cenas);
   const salida: GrupoEquilibrioDemo[] = [];
   for (const grupo of Object.keys(OBJETIVOS_SEMANALES) as GrupoPlato[]) {
