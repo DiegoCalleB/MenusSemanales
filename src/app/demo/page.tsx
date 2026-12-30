@@ -221,8 +221,8 @@ export default function PaginaDemo() {
                       {t.titulo}
                     </p>
                     <p className="text-tinta-suave text-sm">
-                      Esperando {t.esperaA ? `a ${t.esperaA}` : "a que se pueda"}: no ocupa la
-                      cabeza, pero no se pierde.
+                      Esperando {t.esperaA || "a que se pueda"}: no ocupa la cabeza, pero no se
+                      pierde.
                     </p>
                   </li>
                 ))}
