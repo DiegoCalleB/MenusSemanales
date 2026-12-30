@@ -3131,6 +3131,70 @@ test.describe("una sola caja con IA (D-178)", () => {
     await expect(dialogo.getByRole("status")).toContainText("hola qué tal");
     await contexto.close();
   });
+
+  test("si la IA entiende una sola cosa, se apunta al momento y Deshacer lo quita (D-220)", async ({
+    browser,
+  }) => {
+    const { contexto, pagina } = await abrir(browser, 390, 844);
+    // La IA responde siempre una sola cosa de la compra: primero «Quinoa», luego «Cuscús».
+    let llamadas = 0;
+    await pagina.route("**/api/ia/captura", async (ruta) => {
+      llamadas += 1;
+      const titulo = llamadas === 1 ? "Quinoa" : "Cuscús";
+      await ruta.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({
+          items: [
+            {
+              tipo: "compra",
+              titulo,
+              fecha: null,
+              hasta: null,
+              hora: null,
+              persona: null,
+              importante: false,
+              repiteMeses: null,
+              categoria: "otro",
+            },
+          ],
+          pasados: 0,
+          usadas: llamadas,
+          limite: 40,
+        }),
+      });
+    });
+    await cargar(pagina, "/menu");
+    await pagina.getByRole("button", { name: "Apuntar algo" }).click();
+    const dialogo = pagina.getByRole("dialog", { name: "Apuntar" });
+    await dialogo.getByLabel("Qué quieres apuntar").fill("quinoa");
+    await dialogo.getByRole("button", { name: "✨ Entender" }).click();
+    // Sin revisión: no sale la lista de «lo que se va a apuntar» ni hay nada que confirmar.
+    await expect(dialogo.getByRole("list", { name: "Lo que se va a apuntar" })).toHaveCount(0);
+    // La banda dice dónde ha quedado, y la caja queda libre para seguir.
+    await expect(dialogo.getByRole("status")).toContainText("Apuntado en Compra");
+    await expect(dialogo.getByRole("status")).toContainText("Quinoa");
+    await expect(dialogo.getByLabel("Qué quieres apuntar")).toHaveValue("");
+    await dialogo.getByRole("button", { name: "Hecho" }).click();
+    await expect(dialogo).toHaveCount(0);
+    // Y la cosa está en su sitio.
+    await cargar(pagina, "/compra");
+    await expect(pagina.getByRole("checkbox", { name: /Quinoa/ })).toBeVisible();
+
+    // Otra cosa sola, y esta vez se deshace desde la banda: desaparece de la compra.
+    await cargar(pagina, "/menu");
+    await pagina.getByRole("button", { name: "Apuntar algo" }).click();
+    await dialogo.getByLabel("Qué quieres apuntar").fill("cuscús");
+    await dialogo.getByRole("button", { name: "✨ Entender" }).click();
+    await expect(dialogo.getByRole("status")).toContainText("Apuntado en Compra");
+    await expect(dialogo.getByRole("status")).toContainText("Cuscús");
+    await dialogo.getByRole("button", { name: "Deshacer" }).click();
+    await expect(dialogo).toHaveCount(0);
+    await cargar(pagina, "/compra");
+    await expect(pagina.getByRole("checkbox", { name: /Cuscús/ })).toHaveCount(0);
+    await expect(pagina.getByRole("checkbox", { name: /Quinoa/ })).toBeVisible();
+    await contexto.close();
+  });
 });
 
 test.describe("pregúntale a tu casa (D-179)", () => {
