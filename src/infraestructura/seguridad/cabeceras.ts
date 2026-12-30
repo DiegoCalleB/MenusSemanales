@@ -19,3 +19,12 @@ export const cabecerasSeguridad: ReadonlyArray<{ key: string; value: string }> =
   // Aísla la ventana de otras pestañas (protege frente a ataques entre orígenes).
   { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
 ];
+
+/**
+ * Las mismas cabeceras para la demo pública (D-219), sin `X-Frame-Options`: esa ruta SÍ puede
+ * incrustarse, y la CSP con `frame-ancestors` (ver csp.ts) es la que manda quién puede hacerlo
+ * (solo el portfolio). Sin esta variante, el respaldo antiguo bloquearía la incrustación que la
+ * CSP permite expresamente.
+ */
+export const cabecerasSeguridadDemo: ReadonlyArray<{ key: string; value: string }> =
+  cabecerasSeguridad.filter((c) => c.key !== "X-Frame-Options");
