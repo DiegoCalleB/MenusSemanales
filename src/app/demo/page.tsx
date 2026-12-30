@@ -94,10 +94,10 @@ export default function PaginaDemo() {
           </p>
           <h1 className="text-3xl font-extrabold tracking-tight">El hogar, sin carga mental</h1>
           <p className="text-tinta-suave text-base">
-            Esto es ¡Hecho! por dentro, con la familia inventada de la demo —la familia Ortega—:
-            el menú de la semana se decide sabiendo lo que comen en el cole, las fechas están a
-            la vista y las tareas de casa dejan de ocupar la cabeza. La app real es privada; esta
-            demo no guarda nada ni se conecta a ninguna cuenta.
+            Esto es ¡Hecho! por dentro, con la familia inventada de la demo —la familia Ortega—: el
+            menú de la semana se decide sabiendo lo que comen en el cole, las fechas están a la
+            vista y las tareas de casa dejan de ocupar la cabeza. La app real es privada; esta demo
+            no guarda nada ni se conecta a ninguna cuenta.
           </p>
           <nav aria-label="Secciones de la demo" className="flex flex-wrap gap-2 pt-1">
             {[
@@ -122,8 +122,8 @@ export default function PaginaDemo() {
             La semana, resuelta
           </h2>
           <p className="text-tinta-suave pt-1 text-base">
-            El cole ya ha puesto su menú; la cena de casa completa lo que falta, sin repetir lo
-            que ya han comido.
+            El cole ya ha puesto su menú; la cena de casa completa lo que falta, sin repetir lo que
+            ya han comido.
           </p>
 
           <ul aria-label="Equilibrio de la semana" className="flex flex-wrap gap-2 pt-4">
@@ -270,9 +270,9 @@ export default function PaginaDemo() {
 
         <footer className="text-tinta-suave pt-12 text-sm">
           <p>
-            Demostración con datos ficticios de la familia Ortega. ¡Hecho! es la app privada de
-            una familia real: sin cuentas para visitas, sin registro y sin guardar nada de lo que
-            se ve aquí.
+            Demostración con datos ficticios de la familia Ortega. ¡Hecho! es la app privada de una
+            familia real: sin cuentas para visitas, sin registro y sin guardar nada de lo que se ve
+            aquí.
           </p>
         </footer>
       </div>

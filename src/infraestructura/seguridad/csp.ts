@@ -24,7 +24,12 @@ export const ANCESTROS_FRAME_DEMO: readonly string[] = [
   "https://diegodelacalle.vercel.app",
 ];
 
-export function construirCsp({ nonce, supabaseUrl, esDesarrollo, ancestrosFrame }: OpcionesCsp): string {
+export function construirCsp({
+  nonce,
+  supabaseUrl,
+  esDesarrollo,
+  ancestrosFrame,
+}: OpcionesCsp): string {
   if (!/^[A-Za-z0-9+/=_-]{16,}$/.test(nonce)) {
     throw new Error("Nonce de CSP inválido");
   }

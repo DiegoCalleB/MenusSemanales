@@ -1,5 +1,8 @@
 import type { NextConfig } from "next";
-import { cabecerasSeguridad, cabecerasSeguridadDemo } from "./src/infraestructura/seguridad/cabeceras";
+import {
+  cabecerasSeguridad,
+  cabecerasSeguridadDemo,
+} from "./src/infraestructura/seguridad/cabeceras";
 
 const nextConfig: NextConfig = {
   // Servidor autónomo mínimo para la imagen Docker de Railway.

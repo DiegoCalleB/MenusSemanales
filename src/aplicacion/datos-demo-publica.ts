@@ -127,9 +127,7 @@ export interface GrupoEquilibrioDemo {
 }
 
 /** El equilibrio de la semana (cole + cenas) con la lógica de `dominio/equilibrio`. */
-export function equilibrioDemoPublica(
-  e: EstadoHogar = estadoDemoPublica(),
-): GrupoEquilibrioDemo[] {
+export function equilibrioDemoPublica(e: EstadoHogar = estadoDemoPublica()): GrupoEquilibrioDemo[] {
   const cenas: Record<FechaIso, GrupoPlato> = {};
   for (const c of e.comidas) {
     // La comida planificada guarda el plato sin grupo; el grupo vive en el catálogo de platos.
