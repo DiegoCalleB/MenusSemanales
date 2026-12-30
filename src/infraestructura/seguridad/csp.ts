@@ -6,14 +6,30 @@
  * - `connect-src` limita las conexiones a la propia app y a Supabase (HTTPS y WebSocket para
  *   Realtime). Si no hay URL de Supabase configurada, la política es aún más estricta.
  * - `unsafe-eval` solo en desarrollo (React lo usa para depurar; nunca en producción).
+ * - Nadie puede incrustar la app en un iframe (`frame-ancestors 'none'`), con UNA excepción
+ *   pensada y pequeña: la demo pública (`/demo`, D-219) puede incrustarse desde el portfolio
+ *   de Diego, y solo desde ahí. La demo no lleva datos reales ni sesión: es un escaparate.
  */
 export interface OpcionesCsp {
   nonce: string;
   supabaseUrl?: string;
   esDesarrollo: boolean;
+  /** Valor de `frame-ancestors`; por defecto, nadie. Solo la demo pasa otro valor. */
+  ancestrosFrame?: readonly string[];
 }
 
-export function construirCsp({ nonce, supabaseUrl, esDesarrollo }: OpcionesCsp): string {
+/** Quién puede incrustar la demo pública: la propia app y el portfolio, nadie más (D-219). */
+export const ANCESTROS_FRAME_DEMO: readonly string[] = [
+  "'self'",
+  "https://diegodelacalle.vercel.app",
+];
+
+export function construirCsp({
+  nonce,
+  supabaseUrl,
+  esDesarrollo,
+  ancestrosFrame,
+}: OpcionesCsp): string {
   if (!/^[A-Za-z0-9+/=_-]{16,}$/.test(nonce)) {
     throw new Error("Nonce de CSP inválido");
   }
@@ -44,7 +60,7 @@ export function construirCsp({ nonce, supabaseUrl, esDesarrollo }: OpcionesCsp):
     "object-src": ["'none'"],
     "base-uri": ["'self'"],
     "form-action": ["'self'"],
-    "frame-ancestors": ["'none'"],
+    "frame-ancestors": [...(ancestrosFrame ?? ["'none'"])],
   };
 
   const politica = Object.entries(directivas).map(

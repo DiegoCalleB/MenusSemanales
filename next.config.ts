@@ -1,5 +1,8 @@
 import type { NextConfig } from "next";
-import { cabecerasSeguridad } from "./src/infraestructura/seguridad/cabeceras";
+import {
+  cabecerasSeguridad,
+  cabecerasSeguridadDemo,
+} from "./src/infraestructura/seguridad/cabeceras";
 
 const nextConfig: NextConfig = {
   // Servidor autónomo mínimo para la imagen Docker de Railway.
@@ -18,7 +21,13 @@ const nextConfig: NextConfig = {
     },
   },
   async headers() {
-    return [{ source: "/:path*", headers: [...cabecerasSeguridad] }];
+    return [
+      // La demo pública (D-219) puede incrustarse desde el portfolio: sin X-Frame-Options
+      // (la CSP pone el límite). Todo lo demás, con las cabeceras completas de siempre.
+      { source: "/demo", headers: [...cabecerasSeguridadDemo] },
+      { source: "/demo/:path*", headers: [...cabecerasSeguridadDemo] },
+      { source: "/((?!demo(?:/|$)).*)", headers: [...cabecerasSeguridad] },
+    ];
   },
 };
 
