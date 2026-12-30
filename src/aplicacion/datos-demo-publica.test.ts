@@ -61,7 +61,14 @@ describe("semanaDemoPublica", () => {
       "jueves",
       "viernes",
     ]);
-    for (const d of semana) expect(d.cole?.primero).toBeTruthy();
+    // El lunes 2 es festivo: el cole no publica menú ese día y la demo lo enseña tal cual.
+    expect(semana[0]?.cole).toBeNull();
+    const conCole = semana.filter((d) => d.cole !== null);
+    expect(conCole).toHaveLength(4);
+    for (const d of conCole) expect(d.cole?.primero).toBeTruthy();
+    expect(semana.find((d) => d.fecha === "2026-11-03")?.cole?.primero).toContain(
+      "Guiso de lentejas",
+    );
     const conCena = semana.filter((d) => d.cena !== null);
     expect(conCena.length).toBeGreaterThanOrEqual(3);
     expect(semana.find((d) => d.fecha === "2026-11-04")?.cena).toBe("Arroz con pollo al curry");
