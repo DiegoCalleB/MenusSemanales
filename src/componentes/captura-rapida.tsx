@@ -410,12 +410,7 @@ export function CapturaRapida({
             {!banda.yaEstaba &&
               (moviendo ? (
                 destinosDeMovida(banda.item).map((d) => (
-                  <button
-                    key={d}
-                    type="button"
-                    className="boton-suave"
-                    onClick={() => mover(d)}
-                  >
+                  <button key={d} type="button" className="boton-suave" onClick={() => mover(d)}>
                     {TEXTO_TIPO_CAPTURA[d].emoji} {DESTINO_CAPTURA[d]}
                   </button>
                 ))

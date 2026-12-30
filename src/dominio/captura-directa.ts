@@ -78,9 +78,25 @@ export function destinosDeMovida(de: ItemCaptura): TipoCaptura[] {
 export function itemEnDestino(de: ItemCaptura, destino: TipoCaptura): ItemCaptura {
   switch (destino) {
     case "compra":
-      return { ...de, tipo: "compra", fecha: null, hasta: null, hora: null, repiteMeses: null, categoria: "otro" };
+      return {
+        ...de,
+        tipo: "compra",
+        fecha: null,
+        hasta: null,
+        hora: null,
+        repiteMeses: null,
+        categoria: "otro",
+      };
     case "pendiente":
-      return { ...de, tipo: "pendiente", fecha: null, hasta: null, hora: null, repiteMeses: null, categoria: "otro" };
+      return {
+        ...de,
+        tipo: "pendiente",
+        fecha: null,
+        hasta: null,
+        hora: null,
+        repiteMeses: null,
+        categoria: "otro",
+      };
     case "evento":
       return { ...de, tipo: "evento", repiteMeses: null, categoria: "otro" };
     case "papel":

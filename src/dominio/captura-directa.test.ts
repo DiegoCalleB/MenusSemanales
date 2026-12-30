@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { capturaDeRespaldo, destinosDeMovida, esGuardadoDirecto, itemEnDestino } from "./captura-directa";
+import {
+  capturaDeRespaldo,
+  destinosDeMovida,
+  esGuardadoDirecto,
+  itemEnDestino,
+} from "./captura-directa";
 import type { ItemCaptura } from "./ia-captura";
 
 const HOY = "2026-12-30" as const;
@@ -27,7 +32,12 @@ describe("captura directa (D-220)", () => {
   it("el respaldo saca la cita de una fecha escrita al principio, con su hora", () => {
     const r = capturaDeRespaldo("3 enero Dentista 18:00", HOY);
     expect(r).toHaveLength(1);
-    expect(r[0]).toMatchObject({ tipo: "evento", titulo: "Dentista", fecha: "2027-01-03", hora: "18:00" });
+    expect(r[0]).toMatchObject({
+      tipo: "evento",
+      titulo: "Dentista",
+      fecha: "2027-01-03",
+      hora: "18:00",
+    });
   });
 
   it("el respaldo deja sin fecha como un pendiente, tal cual", () => {
@@ -64,9 +74,9 @@ describe("captura directa (D-220)", () => {
       "pendiente",
       "papel",
     ]);
-    expect(
-      destinosDeMovida(cosa({ tipo: "papel", fecha: "2027-01-03", repiteMeses: 12 })),
-    ).toEqual(["compra", "evento", "pendiente"]);
+    expect(destinosDeMovida(cosa({ tipo: "papel", fecha: "2027-01-03", repiteMeses: 12 }))).toEqual(
+      ["compra", "evento", "pendiente"],
+    );
   });
 
   it("al mover se suelta lo que el sitio nuevo no usa y se conserva el día", () => {
