@@ -14,7 +14,7 @@ test.describe("demo pública", () => {
     await expect(page.getByRole("heading", { name: "Fechas a la vista" })).toBeVisible();
     await expect(page.getByRole("heading", { name: "Tareas del hogar" })).toBeVisible();
     await expect(page.getByRole("heading", { name: "La compra" })).toBeVisible();
-    await expect(page.getByText("familia Ortega")).toBeVisible();
+    await expect(page.getByText("la familia inventada de la demo")).toBeVisible();
     // Ni un nombre de la familia real en lo que se ve.
     const nombres = await page.evaluate(
       () => /\b(Diego|Ana|Alba|Emma)\b/.exec(document.body.innerText)?.[0] ?? null,
