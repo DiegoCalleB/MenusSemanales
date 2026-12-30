@@ -9,7 +9,7 @@ export default function manifest(): MetadataRoute.Manifest {
     start_url: "/",
     display: "standalone",
     background_color: "#fff7f2",
-    theme_color: "#c72a63",
+    theme_color: "#fff7f2",
     // Compartir desde otra app (WhatsApp, Galería…) con «¡Hecho!» (D-138).
     share_target: {
       action: "/compartir-recibido",
